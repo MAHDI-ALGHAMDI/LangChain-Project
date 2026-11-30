@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import logging
+import traceback
 from collections import defaultdict
 
 from langchain.agents import create_agent
@@ -32,6 +34,10 @@ def friendly_llm_error(exc: Exception) -> str:
         return exc.user_message
     name = type(exc).__name__.lower()
     text = f"{name} {exc}".lower()
+    if "decommissioned" in text or "model_not_found" in text or "does not exist" in text \
+            or ("model" in text and "not found" in text):
+        return ("النموذج المحدد غير متاح لدى المزوّد (ربما أُوقف). غيّر قيمة LLM_MODEL "
+                "في الإعدادات، مثل: openai/gpt-oss-120b لمزوّد Groq.")
     if "recursion" in text:
         return "تجاوز المساعد الحد الأقصى لخطوات التفكير دون الوصول لإجابة. أعد صياغة السؤال بشكل أبسط."
     if "401" in text or "403" in text or "unauthorized" in text or "invalid api key" in text \
@@ -113,6 +119,8 @@ class FootfallAssistant:
         try:
             result = self.agent.invoke(inputs, config={"recursion_limit": self.settings.recursion_limit})
         except Exception as exc:
+            # يُسجَّل الخطأ الكامل في السجل (Logs) للمطوّر، ويرى المستخدم رسالة عربية فقط
+            logging.getLogger("footfall").error("LLM call failed:\n%s", traceback.format_exc())
             message = friendly_llm_error(exc)
             return AssistantResponse(answer=message, error=message)
 
