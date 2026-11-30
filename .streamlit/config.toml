@@ -1,1 +1,13 @@
+# ثيم «اللوحة التنفيذية الداكنة» — يطبّق الألوان على كل عناصر Streamlit
+[theme]
+base = "dark"
+primaryColor = "#5dcaa5"
+backgroundColor = "#0e1525"
+secondaryBackgroundColor = "#172238"
+textColor = "#e6edf5"
 
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
